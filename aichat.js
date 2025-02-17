@@ -1,10 +1,11 @@
 Qualtrics.SurveyEngine.addOnload(function() {
 
     // based on https://github.com/alizarif/QualtricsAIChatbot/tree/alizarif
-    var that = this;
+    jQuery("#NextButton").hide();
 
     // Global conversation history as an array of message objects.
-    var conversationHistory = [];
+    let conversationHistory = [];
+    let condition = Qualtrics.SurveyEngine.getEmbeddedData('Condition')
 
     // Function to update the embedded data field with the latest conversation history.
     function updateEmbeddedData() {
@@ -67,9 +68,8 @@ Qualtrics.SurveyEngine.addOnload(function() {
         // Clear the input box.
         inputBox.value = "";
 
-        // Build the payload with a hardcoded condition (1) and the conversation history.
         var payload = {
-            condition: 1,
+            condition: condition,
             message_history: conversationHistory
         };
 
@@ -97,6 +97,9 @@ Qualtrics.SurveyEngine.addOnload(function() {
                     // Update embedded data.
                     updateEmbeddedData();
                     displayMessage("Assistant: " + assistantResponse, "assistant-message");
+                    if (conversationHistory.length >= 5) {
+                        jQuery("#NextButton").show();
+                    }
                 } else {
                     displayMessage("Assistant: (No response received)", "assistant-message");
                 }
@@ -105,6 +108,7 @@ Qualtrics.SurveyEngine.addOnload(function() {
                 console.error("Error:", error);
                 displayMessage("Assistant: Error processing your request.", "assistant-message");
             });
+
     }
 
     // Utility function to display messages.
