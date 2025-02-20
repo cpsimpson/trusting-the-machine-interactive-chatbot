@@ -1,139 +1,187 @@
 Qualtrics.SurveyEngine.addOnload(function() {
 
-    // based on https://github.com/alizarif/QualtricsAIChatbot/tree/alizarif
-    jQuery("#NextButton").hide();
+  // Hide NextButton initially.
+  jQuery("#NextButton").hide();
 
-    // Global conversation history as an array of message objects.
-    let conversationHistory = [];
-    let condition = Qualtrics.SurveyEngine.getEmbeddedData('Condition')
+  // Global conversation history.
+  let conversationHistory = [];
+  let condition = Qualtrics.SurveyEngine.getEmbeddedData('Condition');
 
-    // Function to update the embedded data field with the latest conversation history.
-    function updateEmbeddedData() {
-        // Save the conversation history as a JSON string.
-        Qualtrics.SurveyEngine.setEmbeddedData("ChatHistory", JSON.stringify(conversationHistory));
-    }
+  // Save the conversation history to embedded data.
+  function updateEmbeddedData() {
+    Qualtrics.SurveyEngine.setEmbeddedData("ChatHistory", JSON.stringify(conversationHistory));
+  }
 
-    // Create chat interface elements.
-    var chatContainer = document.createElement("div");
-    chatContainer.id = "chat-container";
-    chatContainer.style.height = "400px";
-    chatContainer.style.overflowY = "scroll";
-    chatContainer.style.border = "1px solid #ddd";
-    chatContainer.style.borderRadius = "8px";
-    chatContainer.style.padding = "15px";
-    chatContainer.style.marginBottom = "15px";
-    chatContainer.style.backgroundColor = "#f9f9f9";
+  // Create a wrapper box for the entire chat area.
+  var chatBox = document.createElement("div");
+  chatBox.id = "chat-box";
+  chatBox.style.border = "1px solid #ddd";
+  chatBox.style.borderRadius = "8px";
+  chatBox.style.padding = "15px";
+  chatBox.style.backgroundColor = "#f9f9f9";
+  chatBox.style.marginBottom = "15px";
 
-    var inputBox = document.createElement("input");
-    inputBox.type = "text";
-    inputBox.id = "user-input";
-    inputBox.style.width = "70%";
-    inputBox.style.padding = "8px";
-    inputBox.style.marginRight = "10px";
-    inputBox.style.borderRadius = "4px";
-    inputBox.style.border = "1px solid #ccc";
+  // Create chat container using the CSS class from affective.html.
+  var chatContainer = document.createElement("div");
+  chatContainer.id = "chat-container";
+  chatContainer.classList.add("chat-container");
+  chatContainer.style.height = "400px";
+  chatContainer.style.overflowY = "scroll";
 
-    var sendButton = document.createElement("button");
-    sendButton.textContent = "Send";
-    sendButton.style.padding = "8px 15px";
-    sendButton.style.backgroundColor = "#4CAF50";
-    sendButton.style.color = "white";
-    sendButton.style.border = "none";
-    sendButton.style.borderRadius = "4px";
-    sendButton.style.cursor = "pointer";
-    sendButton.onclick = sendMessage;
+  // Create hint text.
+  var hintText = document.createElement("p");
+  hintText.textContent = "Type your message in the box below and click Send.";
+  hintText.style.fontStyle = "italic";
+  hintText.style.marginBottom = "10px";
 
-    // Append elements to the Qualtrics container.
-    var container = this.getQuestionContainer();
-    container.appendChild(chatContainer);
-    container.appendChild(inputBox);
-    container.appendChild(sendButton);
+  // Create the input field.
+  var inputBox = document.createElement("input");
+  inputBox.type = "text";
+  inputBox.id = "user-input";
+  inputBox.placeholder = "Type your message here...";
+  inputBox.style.width = "70%";
+  inputBox.style.padding = "8px";
+  inputBox.style.marginRight = "10px";
+  inputBox.style.borderRadius = "4px";
+  inputBox.style.border = "1px solid #ccc";
 
-    // Function to send the message.
-    function sendMessage() {
-        var userInput = inputBox.value.trim();
-        if (!userInput) return;
+  // Create the send button.
+  var sendButton = document.createElement("button");
+  sendButton.textContent = "Send";
+  sendButton.style.padding = "8px 15px";
+  sendButton.style.backgroundColor = "#4CAF50";
+  sendButton.style.color = "white";
+  sendButton.style.border = "none";
+  sendButton.style.borderRadius = "4px";
+  sendButton.style.cursor = "pointer";
+  sendButton.onclick = sendMessage;
 
-        // Display the user's message.
-        displayMessage("User: " + userInput, "user-message");
+  // Create a container for the input and button.
+  var inputContainer = document.createElement("div");
+  inputContainer.appendChild(inputBox);
+  inputContainer.appendChild(sendButton);
 
-        // Append the user's message to the conversation history.
-        conversationHistory.push({
-            role: "user",
-            content: userInput
-        });
-        // Update embedded data.
-        updateEmbeddedData();
+  // Append chatContainer, hint text, and inputContainer to chatBox.
+  chatBox.appendChild(hintText);
+  chatBox.appendChild(chatContainer);
+  chatBox.appendChild(inputContainer);
 
-        // Clear the input box.
-        inputBox.value = "";
+  // Append the chatBox to the Qualtrics container.
+  var container = this.getQuestionContainer();
+  container.appendChild(chatBox);
 
-        var payload = {
-            condition: condition,
-            message_history: conversationHistory
-        };
+  // Function to send a message.
+  function sendMessage() {
+    var userInput = inputBox.value.trim();
+    if (!userInput) return;
 
-        // Call the Lambda API endpoint.
-        fetch("https://iew781l4c8.execute-api.us-east-2.amazonaws.com/default/thesis-interactive", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-        })
-            .then(response => response.json())
-            .then(data => {
-                // Extract the assistant's reply from the returned message structure.
-                var assistantResponse = "";
-                if (data && data.type === "message" && Array.isArray(data.content) && data.content.length > 0) {
-                    assistantResponse = data.content[0].text;
-                }
-                if (assistantResponse) {
-                    // Append the assistant's reply to the conversation history.
-                    conversationHistory.push({
-                        role: "assistant",
-                        content: assistantResponse
-                    });
-                    // Update embedded data.
-                    updateEmbeddedData();
-                    displayMessage("Assistant: " + assistantResponse, "assistant-message");
-                    if (conversationHistory.length >= 5) {
-                        jQuery("#NextButton").show();
-                    }
-                } else {
-                    displayMessage("Assistant: (No response received)", "assistant-message");
-                }
-            })
-            .catch(error => {
-                console.error("Error:", error);
-                displayMessage("Assistant: Error processing your request.", "assistant-message");
-            });
+    // Display user's message.
+    displayMessage(userInput, "user-message");
 
-    }
-
-    // Utility function to display messages.
-    function displayMessage(message, className) {
-        var messageElement = document.createElement("p");
-        messageElement.textContent = message;
-        messageElement.className = className;
-        messageElement.style.padding = "10px";
-        messageElement.style.borderRadius = "8px";
-        messageElement.style.marginBottom = "10px";
-        if (className === "user-message") {
-            messageElement.style.backgroundColor = "#e1f5fe";
-            messageElement.style.alignSelf = "flex-end";
-        } else {
-            messageElement.style.backgroundColor = "#f0f4c3";
-        }
-        chatContainer.appendChild(messageElement);
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-
-    // Allow sending the message via the Enter key.
-    inputBox.addEventListener("keypress", function(event) {
-        if (event.key === "Enter") {
-            event.preventDefault();
-            sendMessage();
-        }
+    // Add to conversation history.
+    conversationHistory.push({
+      role: "user",
+      content: userInput
     });
+    updateEmbeddedData();
+    inputBox.value = "";
+
+    var payload = {
+      condition: condition,
+      message_history: conversationHistory
+    };
+
+    // Call the Lambda API.
+    fetch("https://iew781l4c8.execute-api.us-east-2.amazonaws.com/default/thesis-interactive", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(data => {
+      var assistantResponse = "";
+      if (data && data.type === "message" && Array.isArray(data.content) && data.content.length > 0) {
+        assistantResponse = data.content[0].text;
+      }
+      if (assistantResponse) {
+        conversationHistory.push({
+          role: "assistant",
+          content: assistantResponse
+        });
+        updateEmbeddedData();
+        displayMessage(assistantResponse, "assistant-message");
+        if (conversationHistory.length >= 5) {
+          jQuery("#NextButton").show();
+        }
+      } else {
+        displayMessage("(No response received)", "assistant-message");
+      }
+    })
+    .catch(error => {
+      console.error("Error:", error);
+      displayMessage("Error processing your request.", "assistant-message");
+    });
+  }
+
+  // Function to display a message using the affective.html structure.
+  function displayMessage(message, type) {
+    var messageContainer = document.createElement("div");
+    messageContainer.classList.add("chat-message");
+
+    if (type === "user-message") {
+      messageContainer.classList.add("left", "speaker-1A");
+
+      var iconDiv = document.createElement("div");
+      iconDiv.className = "user-icon";
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "64");
+      svg.setAttribute("height", "64");
+      var useElem = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      useElem.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#human-icon");
+      svg.appendChild(useElem);
+      iconDiv.appendChild(svg);
+      var em = document.createElement("em");
+      em.textContent = "You";
+      iconDiv.appendChild(em);
+
+      var bubbleDiv = document.createElement("div");
+      bubbleDiv.classList.add("chat-bubble", "triangle-border", "left");
+      var p = document.createElement("p");
+      p.textContent = message;
+      bubbleDiv.appendChild(p);
+
+      messageContainer.appendChild(iconDiv);
+      messageContainer.appendChild(bubbleDiv);
+    } else {
+      messageContainer.classList.add("right", "speaker-1B");
+
+      var bubbleDiv = document.createElement("div");
+      bubbleDiv.classList.add("chat-bubble", "triangle-border", "right");
+      var p = document.createElement("p");
+      p.textContent = message;
+      bubbleDiv.appendChild(p);
+
+      var iconDiv = document.createElement("div");
+      iconDiv.className = "user-icon";
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "64");
+      svg.setAttribute("height", "64");
+      var useElem = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      useElem.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#ai-icon");
+      svg.appendChild(useElem);
+      iconDiv.appendChild(svg);
+      var em = document.createElement("em");
+      em.textContent = "Author";
+      iconDiv.appendChild(em);
+
+      messageContainer.appendChild(bubbleDiv);
+      messageContainer.appendChild(iconDiv);
+    }
+
+    chatContainer.appendChild(messageContainer);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
 });
