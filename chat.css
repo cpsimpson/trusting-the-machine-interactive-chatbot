@@ -1,0 +1,283 @@
+/* ------------------------------------------
+chat bubbles based on PURE CSS SPEECH BUBBLES
+by Nicolas Gallagher
+- http://nicolasgallagher.com/pure-css-speech-bubbles/
+
+/* ============================================================================================================================
+== GENERAL STYLES
+** ============================================================================================================================ */
+
+p {
+    margin:1em 0;
+}
+
+.content {
+    position:relative;
+    z-index:1;
+}
+
+
+/* ============================================================================================================================
+== BUBBLE WITH A BORDER AND TRIANGLE
+** ============================================================================================================================ */
+
+/* THE SPEECH BUBBLE
+------------------------------------------------------------------------------------------------------------------------------- */
+
+.triangle-border {
+    position:relative;
+    padding:15px;
+    margin:1em 0 3em;
+    /*border:5px solid #5a8f00;*/
+    /*color:#333;*/
+    /*background:#fff;*/
+    /* css3 */
+    -webkit-border-radius:10px;
+    -moz-border-radius:10px;
+    border-radius:10px;
+}
+
+/* Variant : for left positioned triangle
+------------------------------------------ */
+
+.triangle-border.left {
+    margin-left:30px;
+    /*border: 5px solid;*/
+    border-width:5px;
+    border-style:solid;
+}
+
+/* Variant : for right positioned triangle
+------------------------------------------ */
+
+.triangle-border.right {
+    margin-right:30px;
+    /*border: 5px solid;*/
+    border-width:5px;
+    border-style:solid;
+}
+
+/* THE TRIANGLE
+------------------------------------------------------------------------------------------------------------------------------- */
+
+.triangle-border:before {
+    content:"";
+    position:absolute;
+    bottom:-20px; /* value = - border-top-width - border-bottom-width */
+    left:40px; /* controls horizontal position */
+    border-width:20px 20px 0;
+    border-style:solid;
+    /*border-color:#5a8f00 transparent;*/
+    /* reduce the damage in FF3.0 */
+    display:block;
+    width:0;
+}
+
+/*.triangle-border:before.left{*/
+/*    border-color:cornflowerblue transparent;*/
+/*}*/
+
+/*.triangle-border:before.right{*/
+/*    border-color:rebeccapurple transparent;*/
+/*}*/
+
+/* creates the smaller  triangle */
+.triangle-border:after {
+    content:"";
+    position:absolute;
+    bottom:-13px; /* value = - border-top-width - border-bottom-width */
+    left:47px; /* value = (:before left) + (:before border-left) - (:after border-left) */
+    border-width:13px 13px 0;
+    border-style:solid;
+    border-color:#fff transparent;
+    /* reduce the damage in FF3.0 */
+    display:block;
+    width:0;
+}
+
+/* Variant : top
+------------------------------------------ */
+
+/* creates the larger triangle */
+.triangle-border.top:before {
+    top:-20px; /* value = - border-top-width - border-bottom-width */
+    bottom:auto;
+    left:auto;
+    right:40px; /* controls horizontal position */
+    border-width:0 20px 20px;
+}
+
+/* creates the smaller  triangle */
+.triangle-border.top:after {
+    top:-13px; /* value = - border-top-width - border-bottom-width */
+    bottom:auto;
+    left:auto;
+    right:47px; /* value = (:before right) + (:before border-right) - (:after border-right) */
+    border-width:0 13px 13px;
+}
+
+/* Variant : left
+------------------------------------------ */
+
+/* creates the larger triangle */
+.triangle-border.left:before {
+    top:10px; /* controls vertical position */
+    bottom:auto;
+    left:-30px; /* value = - border-left-width - border-right-width */
+    border-width:15px 30px 15px 0;
+    /*border-color:transparent cornflowerblue;*/
+}
+
+/* creates the smaller  triangle */
+.triangle-border.left:after {
+    top:16px; /* value = (:before top) + (:before border-top) - (:after border-top) */
+    bottom:auto;
+    left:-21px; /* value = - border-left-width - border-right-width */
+    border-width:9px 21px 9px 0;
+    border-color:transparent #fff;
+}
+
+/* Variant : right
+------------------------------------------ */
+
+/* creates the larger triangle */
+.triangle-border.right:before {
+    top:10px; /* controls vertical position */
+    bottom:auto;
+    left:auto;
+    right:-30px; /* value = - border-left-width - border-right-width */
+    border-width:15px 0 15px 30px;
+    /*border-color:transparent rebeccapurple;*/
+}
+
+/* creates the smaller  triangle */
+.triangle-border.right:after {
+    top:16px; /* value = (:before top) + (:before border-top) - (:after border-top) */
+    bottom:auto;
+    left:auto;
+    right:-21px; /* value = - border-left-width - border-right-width */
+    border-width:9px 0 9px 21px;
+    border-color:transparent #fff;
+}
+
+/* General chat container styling */
+.chat-container {
+    display: grid;
+    grid-template-columns: 120px auto 120px; /* Fixed width for icons, flexible for chat */
+    column-gap: 20px;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    row-gap: 20px; /* Ensures vertical space between messages */
+}
+
+/* Chat message layout */
+.chat-message {
+    display: contents; /* Allows direct placement of items into grid cells */
+}
+
+/* Left-side chat (human) */
+.chat-message.left .user-icon {
+    grid-column: 1; /* User icon on the left */
+    justify-self: center;
+}
+
+.chat-message.left .chat-bubble {
+    grid-column: 2; /* Chat bubble in the center */
+}
+
+/* Right-side chat (AI) */
+.chat-message.right .chat-bubble {
+    grid-column: 2; /* Chat bubble in the center */
+}
+
+.chat-message.right .user-icon {
+    grid-column: 3; /* User icon on the right */
+    justify-self: center;
+}
+
+/* User icon styling */
+.user-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.user-icon em {
+    margin-top: 5px;
+    font-style: normal;
+    font-weight: bold;
+    text-align: center;
+}
+
+.speaker-1A *{
+    --fillColor: #6495ed;
+    border-color: #6495ed;
+}
+
+.speaker-1A > .triangle-border.left:before{
+    border-color: transparent #6495ed ;
+}
+
+.speaker-1B *{
+    --fillColor: #9370DB;
+    border-color: #9370DB;
+}
+
+.speaker-1B > .triangle-border:before{
+    border-color: transparent #9370DB ;
+}
+
+.speaker-2A *{
+    --fillColor: #ff00f8;
+    border-color: #ff00f8;
+}
+
+.speaker-2A > .triangle-border.left:before{
+    border-color: transparent #ff00f8 ;
+}
+
+.speaker-2B *{
+    --fillColor: #3f39cc;
+    border-color: #3f39cc;
+}
+
+.speaker-2B > .triangle-border:before{
+    border-color: transparent #3f39cc ;
+}
+
+.speaker-3A *{
+    --fillColor: #007f23;
+    border-color: #007f23;
+}
+.speaker-3A > .triangle-border.left:before{
+    border-color: transparent #007f23 ;
+}
+
+.speaker-3B *{
+    --fillColor: #f0343f;
+    border-color: #f0343f;
+}
+
+.speaker-3B > .triangle-border:before{
+    border-color: transparent #f0343f ;
+}
+
+.speaker-4A *{
+    --fillColor: #006259;
+    border-color: #006259;
+
+}
+.speaker-4A > .triangle-border.left:before{
+    border-color: transparent #006259 ;
+}
+
+.speaker-4B *{
+    --fillColor: #f0f672;
+    border-color: #f0f672;
+}
+
+.speaker-4B > .triangle-border:before{
+    border-color: transparent #f0f672 ;
+}
