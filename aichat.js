@@ -58,10 +58,13 @@ Qualtrics.SurveyEngine.addOnload(function() {
 
   // Create a container for the input and button.
   var inputContainer = document.createElement("div");
+  // Center the input container horizontally.
+  inputContainer.style.display = "flex";
+  inputContainer.style.justifyContent = "center";
   inputContainer.appendChild(inputBox);
   inputContainer.appendChild(sendButton);
 
-  // Append chatContainer, hint text, and inputContainer to chatBox.
+  // Append hint text, chatContainer, and inputContainer to chatBox.
   chatBox.appendChild(hintText);
   chatBox.appendChild(chatContainer);
   chatBox.appendChild(inputContainer);
@@ -184,4 +187,11 @@ Qualtrics.SurveyEngine.addOnload(function() {
     chatContainer.scrollTop = chatContainer.scrollHeight;
   }
 
+  // Support sending a message by pressing the Enter key.
+  inputBox.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
 });
